@@ -145,4 +145,3 @@ def test_sgmslm_forward_return_routing_flag():
     out_no_routing = model(ids, return_routing=False)
     assert out_no_routing["routings"] is None
     assert torch.equal(out_default["logits"], out_no_routing["logits"])
-

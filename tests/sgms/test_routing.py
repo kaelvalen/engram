@@ -297,4 +297,3 @@ def test_routing_stats_entropy_metrics_k2():
     # In k=2 with non-degenerate router weights, selected gates have positive entropy
     assert layer["selected_gate_entropy"] > 0.0
     assert layer["preselection_entropy"] > layer["selected_gate_entropy"]
-

@@ -143,4 +143,3 @@ def test_gathered_b_greater_than_1_vs_dense_chunked():
 
     diff = (y_dense - y_gathered).abs().max().item()
     assert diff < 1e-5, f"Gathered chunked differed from dense chunked: {diff}"
-

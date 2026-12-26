@@ -85,8 +85,8 @@ def evaluate(
             if chunk_routings:
                 num_layers = len(chunk_routings[0])
                 collected_routings = []
-                for l in range(num_layers):
-                    layer_cr = [cr[l] for cr in chunk_routings]
+                for layer in range(num_layers):
+                    layer_cr = [cr[layer] for cr in chunk_routings]
                     gates = torch.cat([r.gates for r in layer_cr], dim=1)
                     mask = torch.cat([r.mask for r in layer_cr], dim=1)
                     indices = torch.cat([r.indices for r in layer_cr], dim=1)

@@ -14,6 +14,7 @@ import pytest
 import torch
 from engram.modules.delta import GatedDeltaRule, _load_fla
 from engram.modules.ssd import SSDMixer
+
 from sgms import SGMSBlock, SGMSConfig
 
 pytestmark = [

@@ -229,4 +229,3 @@ def routing_stats(routings: list[RoutingOutput]) -> dict:
         )
     min_util = min(layer["min_utilization"] for layer in layers) if layers else 0.0
     return {"layers": layers, "min_utilization": min_util}
-

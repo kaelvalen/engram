@@ -96,9 +96,7 @@ class SGMSBlock(nn.Module):
         # layer-local predictor (if enabled) generates it from this block's input.
         if surprise is None and self.surprise_predictor is not None:
             surprise = self.surprise_predictor(x_n)
-        routing = self.router(
-            x_n, exclude=drop_idx, surprise=surprise
-        )
+        routing = self.router(x_n, exclude=drop_idx, surprise=surprise)
 
         # Post-hoc renormalisation for non-learned modes (router-level
         # exclusion applies to the learned top-k only).
@@ -126,9 +124,7 @@ class SGMSBlock(nn.Module):
                     active_idx = torch.where(m_0)[0]
                     if active_idx.numel() > 0:
                         x_sub = x_c[:, active_idx]
-                        y_sub, st_out = expert_forward(
-                            name, expert, x_sub, st_in, None, self.cfg
-                        )
+                        y_sub, st_out = expert_forward(name, expert, x_sub, st_in, None, self.cfg)
                         gate_sub = routing.gates[:, active_idx, e : e + 1]
                         y[0, active_idx] += (y_sub * gate_sub).squeeze(0)
                         updates[(i, name)] = st_out
@@ -150,7 +146,7 @@ class SGMSBlock(nn.Module):
                             if st_in is not None
                             else expert_empty_state(name, expert, B, x_c.device, x_c.dtype)
                         )
-                    elif all(l == max_len for l in lens):
+                    elif all(n == max_len for n in lens):
                         # Uniform active lengths: direct batched gather
                         x_packed = torch.stack([x_c[b, active_indices[b]] for b in range(B)], dim=0)
                         y_packed, st_out = expert_forward(
@@ -175,7 +171,8 @@ class SGMSBlock(nn.Module):
                         for b in range(B):
                             if lens[b] > 0:
                                 y[b, active_indices[b]] += (
-                                    y_packed[b, : lens[b]] * routing.gates[b, active_indices[b], e : e + 1]
+                                    y_packed[b, : lens[b]]
+                                    * routing.gates[b, active_indices[b], e : e + 1]
                                 )
                         updates[(i, name)] = st_out
                     else:

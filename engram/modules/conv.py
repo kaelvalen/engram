@@ -4,7 +4,6 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-
 # Optional causal_conv1d fast path (CUDA-only).
 _CAUSAL_CONV1D_FN = None
 _CAUSAL_CONV1D_CHECKED = False

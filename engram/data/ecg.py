@@ -220,6 +220,7 @@ def get_ecg_loaders(
     seed: int | None = None,
     include_test: bool = True,
     pin_memory: bool = True,
+    normalize_eps: float = 1e-8,
 ) -> tuple[DataLoader, DataLoader, DataLoader | None]:
     kw = dict(
         window_size=window_size,

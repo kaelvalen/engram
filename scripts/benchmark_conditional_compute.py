@@ -28,11 +28,17 @@ if (_nixos_cuda_lib / "libcuda.so.1").exists():
 import torch  # noqa: E402
 from engram.modules.delta import GatedDeltaRule  # noqa: E402
 from engram.modules.ssd import SSDMixer  # noqa: E402
+
 from sgms import SGMSBlock, SGMSConfig  # noqa: E402
 
 
 def build_models(
-    dim: int, heads: int, state_dim: int, top_k: int, device: str, dtype: torch.dtype = torch.float32
+    dim: int,
+    heads: int,
+    state_dim: int,
+    top_k: int,
+    device: str,
+    dtype: torch.dtype = torch.float32,
 ) -> dict[str, torch.nn.Module]:
     """Instantiate the 4 comparison models."""
     cfg_dense = SGMSConfig(
@@ -132,10 +138,14 @@ def run_benchmarks(args: argparse.Namespace) -> dict:
     }
     dtype = dtype_map[args.dtype]
 
-    print(f"=== SGMS Conditional Compute Benchmark ===")
+    print("=== SGMS Conditional Compute Benchmark ===")
     print(f"Device: {device} | PyTorch: {torch.__version__} | Dtype: {args.dtype}")
-    print(f"Batch: {args.batch_size} | Dim: {args.dim} | Heads: {args.heads} | State Dim: {args.state_dim}")
-    print(f"Sequences: {seq_lens} | Top-k: {args.top_k} | Warmup: {args.warmup} | Runs: {args.runs}\n")
+    print(
+        f"Batch: {args.batch_size} | Dim: {args.dim} | Heads: {args.heads} | State Dim: {args.state_dim}"
+    )
+    print(
+        f"Sequences: {seq_lens} | Top-k: {args.top_k} | Warmup: {args.warmup} | Runs: {args.runs}\n"
+    )
 
     models = build_models(args.dim, args.heads, args.state_dim, args.top_k, device, dtype=dtype)
     all_results = {}
@@ -177,17 +187,27 @@ def run_benchmarks(args: argparse.Namespace) -> dict:
 
 
 def main():
-    p = argparse.ArgumentParser(description="Benchmark conditional compute wall-clock performance and peak memory.")
-    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu", help="Device (cpu or cuda)")
+    p = argparse.ArgumentParser(
+        description="Benchmark conditional compute wall-clock performance and peak memory."
+    )
+    p.add_argument(
+        "--device",
+        default="cuda" if torch.cuda.is_available() else "cpu",
+        help="Device (cpu or cuda)",
+    )
     p.add_argument(
         "--dtype",
         type=str,
-        default="bfloat16" if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else "float32",
+        default="bfloat16"
+        if torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+        else "float32",
         choices=["float32", "bfloat16", "float16"],
         help="Data type for activations and parameters",
     )
     p.add_argument("--batch-size", type=int, default=4, help="Batch size B")
-    p.add_argument("--seq-lens", type=str, default="256,1024,4096", help="Comma-separated sequence lengths T")
+    p.add_argument(
+        "--seq-lens", type=str, default="256,1024,4096", help="Comma-separated sequence lengths T"
+    )
     p.add_argument("--dim", type=int, default=256, help="Hidden dimension D")
     p.add_argument("--heads", type=int, default=8, help="Number of heads")
     p.add_argument("--state-dim", type=int, default=64, help="State dimension N")
